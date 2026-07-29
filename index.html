@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gacha Overlay - TikFinity</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: transparent;
+            font-family: 'Helvetica', sans-serif;
+            overflow: hidden;
+        }
+        #gacha-container {
+            display: none; /* Se oculta solo hasta que llega un regalo */
+            position: absolute;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(9, 3, 18, 0.85);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+        #video-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        video {
+            max-width: 85vw;
+            max-height: 85vh;
+            object-fit: contain;
+        }
+        .rarity-box {
+            display: none;
+            position: relative;
+            z-index: 20;
+            padding: 40px 60px;
+            border-radius: 25px;
+            background: #140c24;
+            border: 4px solid #000000;
+        }
+        h1 { font-size: 45px; margin: 0 0 15px 0; text-shadow: 2px 2px 0px #000; }
+        p { font-size: 26px; margin: 0; color: #ffffff; }
+        .stars { font-size: 35px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="gacha-container">
+        <div id="video-container">
+            <video id="gacha-video"></video>
+        </div>
+
+        <div class="rarity-box" id="box-style">
+            <div class="stars" id="gacha-stars">⭐</div>
+            <h1 id="gacha-title">¡PREMIO!</h1>
+            <p id="gacha-result">Resultado...</p>
+        </div>
+    </div>
+
+    <script>
+        // Función principal que dispara el gacha con el nombre del usuario de TikTok
+        function lanzarGacha(nombreUsuario) {
+            const container = document.getElementById('gacha-container');
+            const videoContainer = document.getElementById('video-container');
+            const video = document.getElementById('gacha-video');
+            const boxStyle = document.getElementById('box-style');
+            const title = document.getElementById('gacha-title');
+            const result = document.getElementById('gacha-result');
+            const stars = document.getElementById('gacha-stars');
+
+            container.style.display = 'flex';
+            videoContainer.style.display = 'flex';
+            boxStyle.style.display = 'none';
+
+            // CÁLCULO EXACTO DE PROBABILIDADES: 70% Común, 25% Raro, 5% Legendario
+            let rand = Math.random() * 100;
+            let rareza = rand < 70 ? 'comun' : (rand < 95 ? 'raro' : 'legendario');
+
+            // Asignar el video correspondiente según el porcentaje matemático
+            if (rareza === 'comun') {
+                video.src = "gacha_1est_comun.webm"; // 70% de las veces
+            } else if (rareza === 'raro') {
+                video.src = "gacha_3est_raro.webm";  // 25% de las veces
+            } else {
+                video.src = "gacha_5est_legendario.webm"; // 5% de las veces (Jackpot)
+            }
+
+            video.currentTime = 0;
+            video.play();
+
+            // Al terminar el video de su respectiva estrella, muestra el resultado
+            video.onended = () => {
+                videoContainer.style.display = 'none';
+                boxStyle.style.display = 'block';
+
+                if (rareza === 'comun') {
+                    stars.innerHTML = "⭐";
+                    title.innerText = "¡PREGUNTA RÁPIDA!";
+                    title.style.color = "#0088ff"; 
+                    boxStyle.style.borderColor = "#0088ff";
+                    result.innerText = `${nombreUsuario}: ¡Sí o No de la IA!`;
+                } else if (rareza === 'raro') {
+                    stars.innerHTML = "⭐⭐⭐";
+                    title.innerText = "¡ORACLE GACHA!";
+                    title.style.color = "#ffd700"; 
+                    boxStyle.style.borderColor = "#ffd700";
+                    result.innerText = `${nombreUsuario}: ¡Carta del Consejo!`;
+                } else {
+                    stars.innerHTML = "⭐⭐⭐⭐⭐ [JACKPOT]";
+                    title.innerText = "¡LECTURA EXTENSIVA!";
+                    title.style.color = "#ff3333"; 
+                    boxStyle.style.borderColor = "#ff3333";
+                    result.innerText = `${nombreUsuario}: ¡3 Cartas en Directo!`;
+                }
+
+                // Ocultar la alerta completa tras 6 segundos
+                setTimeout(() => {
+                    container.style.display = 'none';
+                }, 6000);
+            };
+        }
+
+        // Conexión automática con los eventos de TikFinity en OBS
+        window.addEventListener('onEventReceived', function (obj) {
+            if (obj.detail && obj.detail.listener === 'gift-latest') {
+                let usuario = obj.detail.event.name || "Espectador";
+                lanzarGacha(usuario);
+            }
+        });
+    </script>
+</body>
+</html>
