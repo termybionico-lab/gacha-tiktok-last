@@ -64,7 +64,7 @@
     </div>
 
     <script>
-        // Función principal que dispara el gacha con el nombre del usuario de TikTok
+        // Función principal que dispara el gacha con el nombre del usuario
         function lanzarGacha(nombreUsuario) {
             const container = document.getElementById('gacha-container');
             const videoContainer = document.getElementById('video-container');
@@ -84,17 +84,17 @@
 
             // Asignar el video correspondiente según el porcentaje matemático
             if (rareza === 'comun') {
-                video.src = "gacha_1est_comun.webm"; // 70% de las veces
+                video.src = "gacha_1est_comun.webm"; // 70%
             } else if (rareza === 'raro') {
-                video.src = "gacha_3est_raro.webm";  // 25% de las veces
+                video.src = "gacha_3est_raro.webm";  // 25%
             } else {
-                video.src = "gacha_5est_legendario.webm"; // 5% de las veces (Jackpot)
+                video.src = "gacha_5est_legendario.webm"; // 5%
             }
 
             video.currentTime = 0;
-            video.play();
+            video.play().catch(e => console.log("Error al reproducir video:", e));
 
-            // Al terminar el video de su respectiva estrella, muestra el resultado
+            // Al terminar el video, muestra el resultado en pantalla
             video.onended = () => {
                 videoContainer.style.display = 'none';
                 boxStyle.style.display = 'block';
@@ -126,13 +126,22 @@
             };
         }
 
-        // Conexión automática con los eventos de TikFinity en OBS
+        // Conexión universal para capturar eventos de TikFinity / OBS
         window.addEventListener('onEventReceived', function (obj) {
-            if (obj.detail && obj.detail.listener === 'gift-latest') {
-                let usuario = obj.detail.event.name || "Espectador";
-                lanzarGacha(usuario);
+            const data = obj.detail;
+            if (data) {
+                // Captura eventos de regalos de TikTok / TikFinity
+                if (data.listener === 'gift-latest' || data.listener === 'tiktok' || (data.event && data.event.type === 'gift')) {
+                    let usuario = (data.event && data.event.name) ? data.event.name : "Espectador";
+                    lanzarGacha(usuario);
+                }
             }
         });
+
+        // Método de respaldo por si mandas una prueba manual desde consola o webhook directo
+        window.testGacha = function(nombre = "UsuarioPrueba") {
+            lanzarGacha(nombre);
+        };
     </script>
 </body>
 </html>
